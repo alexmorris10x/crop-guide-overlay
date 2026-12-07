@@ -3,7 +3,13 @@ set -euo pipefail
 
 ROOT_DIR="$(cd "$(dirname "$0")/.." && pwd)"
 BUILD_DIR="$ROOT_DIR/.build"
-APP_DIR="$BUILD_DIR/Crop Guide Overlay.app"
+# DEV=1 builds the separate Dev app: own name, bundle id and DEV icon.
+if [[ "${DEV:-0}" == 1 ]]; then
+  APP_NAME="Crop Guide Overlay Dev"; BUNDLE_ID="com.10xoss.crop-guide-overlay.dev"; ICON="AppIcon-Dev.icns"
+else
+  APP_NAME="Crop Guide Overlay"; BUNDLE_ID="com.10xoss.crop-guide-overlay"; ICON="AppIcon.icns"
+fi
+APP_DIR="$BUILD_DIR/$APP_NAME.app"
 CONTENTS_DIR="$APP_DIR/Contents"
 MACOS_DIR="$CONTENTS_DIR/MacOS"
 RESOURCES_DIR="$CONTENTS_DIR/Resources"
@@ -18,9 +24,9 @@ swiftc \
   "$ROOT_DIR"/Sources/CropGuideOverlay/*.swift \
   -o "$EXECUTABLE"
 
-cp "$ROOT_DIR/Resources/AppIcon.icns" "$RESOURCES_DIR/AppIcon.icns"
+cp "$ROOT_DIR/Resources/$ICON" "$RESOURCES_DIR/AppIcon.icns"
 
-cat > "$CONTENTS_DIR/Info.plist" <<'PLIST'
+cat > "$CONTENTS_DIR/Info.plist" <<PLIST
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
@@ -28,11 +34,11 @@ cat > "$CONTENTS_DIR/Info.plist" <<'PLIST'
   <key>CFBundleExecutable</key>
   <string>CropGuideOverlay</string>
   <key>CFBundleIdentifier</key>
-  <string>com.10xoss.crop-guide-overlay</string>
+  <string>$BUNDLE_ID</string>
   <key>CFBundleName</key>
-  <string>Crop Guide Overlay</string>
+  <string>$APP_NAME</string>
   <key>CFBundleDisplayName</key>
-  <string>Crop Guide Overlay</string>
+  <string>$APP_NAME</string>
   <key>CFBundleIconFile</key>
   <string>AppIcon.icns</string>
   <key>CFBundlePackageType</key>
